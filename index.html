@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Halal Brothers — Присоединиться</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #28603F, #1B4530, #123322, #0B2016);
+    color: #F4FBF6;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card { max-width: 380px; width: 100%; text-align: center; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  p.sub { color: #9FC2AC; margin: 0 0 28px; line-height: 1.4; }
+  input {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 17px;
+    margin-bottom: 16px;
+  }
+  input::placeholder { color: #9FC2AC; }
+  button {
+    width: 100%;
+    padding: 16px;
+    border-radius: 999px;
+    border: none;
+    background: #3E8E5A;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; }
+  .msg { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .spinner { color: #9FC2AC; }
+</style>
+</head>
+<body>
+<div class="card" id="app"><p class="spinner">Загрузка...</p></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://aipuhuxpxcaxaulasdzo.supabase.co',
+  'sb_publishable_oNv10widuPXTVym-yaKsQw_T_YBSCGi'
+);
+
+const params = new URLSearchParams(location.search);
+const code = (params.get('code') || '').trim().toLowerCase();
+const app = document.getElementById('app');
+
+async function init() {
+  if (!code) {
+    app.innerHTML = '<h1>Код не найден</h1><p class="sub">Отсканируй QR ещё раз</p>';
+    return;
+  }
+  const { data: company, error } = await supabase
+    .from('companies')
+    .select('id, name')
+    .eq('invite_code', code)
+    .maybeSingle();
+
+  if (error || !company) {
+    app.innerHTML = '<h1>Компания не найдена</h1><p class="sub">Проверь код или попроси хозяина встречи показать QR ещё раз</p>';
+    return;
+  }
+
+  app.innerHTML =
+    '<h1>' + escapeHtml(company.name) + '</h1>' +
+    '<p class="sub">Введи своё имя, чтобы присоединиться к встрече</p>' +
+    '<input id="name" placeholder="Твоё имя" autofocus />' +
+    '<button id="join">Присоединиться</button>';
+
+  const nameInput = document.getElementById('name');
+  const joinButton = document.getElementById('join');
+
+  joinButton.onclick = async () => {
+    const name = nameInput.value.trim();
+    if (!name) return;
+    joinButton.disabled = true;
+    joinButton.textContent = 'Подключаемся...';
+    const { error: insertError } = await supabase
+      .from('participants')
+      .insert({ company_id: company.id, name });
+
+    if (insertError) {
+      joinButton.disabled = false;
+      joinButton.textContent = 'Присоединиться';
+      app.insertAdjacentHTML('beforeend', '<p class="sub" style="color:#DC4C3E">Не получилось. Попробуй ещё раз.</p>');
+      return;
+    }
+
+    app.innerHTML =
+      '<p class="msg">Готово, ' + escapeHtml(name) + '! 🎉</p>' +
+      '<p class="sub">Ты в списке «' + escapeHtml(company.name) + '». Можешь убрать телефон.</p>';
+  };
+
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') joinButton.click();
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+init();
+</script>
+</body>
+</html>
