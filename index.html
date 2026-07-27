@@ -60,6 +60,32 @@
   @media (prefers-reduced-motion: reduce) {
     .ring { animation-duration: 2.4s; }
   }
+
+  /* The "come back and host your own" block under the confirmation. */
+  .next {
+    margin-top: 34px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .next-title { font-size: 17px; font-weight: 700; margin: 0 0 8px; }
+  .next-text {
+    font-size: 15px;
+    color: #9FC2AC;
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+  .get-app {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border-radius: 999px;
+    background: #3E8E5A;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    box-sizing: border-box;
+  }
 </style>
 </head>
 <body>
@@ -76,6 +102,23 @@ const params = new URLSearchParams(location.search);
 const code = (params.get('code') || '').trim().toLowerCase();
 const app = document.getElementById('app');
 
+// Where the app can actually be installed from. Leave empty until there is a
+// real store listing — the button is skipped rather than pointing at a 404.
+const APP_DOWNLOAD_URL = '';
+
+function nextTimeBlock() {
+  const cta = APP_DOWNLOAD_URL
+    ? '<a class="get-app" href="' + APP_DOWNLOAD_URL + '">Установить приложение</a>'
+    : '';
+  return (
+    '<div class="next">' +
+      '<p class="next-title">В следующий раз — за твой стол</p>' +
+      '<p class="next-text">Собери братьев, а кто угощает — решим по-честному. ' +
+      'Никто не считает копейки.</p>' +
+      cta +
+    '</div>'
+  );
+}
 
 async function init() {
   if (!code) {
@@ -126,7 +169,8 @@ async function init() {
 
     app.innerHTML =
       '<p class="msg">Готово, ' + escapeHtml(name) + '</p>' +
-      '<p class="sub">Ты в списке «' + escapeHtml(company.name) + '». Можешь убрать телефон.</p>';
+      '<p class="sub">Ты в списке «' + escapeHtml(company.name) + '». Можешь убрать телефон.</p>' +
+      nextTimeBlock();
   };
 
   nameInput.addEventListener('keydown', (e) => {
