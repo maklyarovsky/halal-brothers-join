@@ -60,9 +60,6 @@
   @media (prefers-reduced-motion: reduce) {
     .ring { animation-duration: 2.4s; }
   }
-
-  /* The two glasses from the app, so the confirmation looks like the app. */
-  .done-mark { display: block; margin: 0 auto 18px; width: 132px; height: auto; }
 </style>
 </head>
 <body>
@@ -79,33 +76,6 @@ const params = new URLSearchParams(location.search);
 const code = (params.get('code') || '').trim().toLowerCase();
 const app = document.getElementById('app');
 
-// The armudu silhouette from the app, kept identical so the web page and the
-// app read as one product. Two glasses = the tea was shared.
-const ARMUDU_PATH =
-  'M15 20 C17 34, 30 52, 30 70 C30 90, 15 115, 15 136 ' +
-  'C15 152, 22 168, 27 172 C30 175, 35 180, 40 180 L80 180 ' +
-  'C85 180, 90 175, 93 172 C98 168, 105 152, 105 136 ' +
-  'C105 115, 90 90, 90 70 C90 52, 103 34, 105 20';
-
-function armuduGroup(transform, scale, clipId) {
-  return (
-    '<g transform="' + transform + '">' +
-      '<clipPath id="' + clipId + '"><path d="' + ARMUDU_PATH + ' L15 20 Z"/></clipPath>' +
-      '<rect x="0" y="34" width="120" height="160" fill="url(#teaGrad)" clip-path="url(#' + clipId + ')"/>' +
-      '<path d="' + ARMUDU_PATH + '" stroke="#B8924A" stroke-width="' + (2.5 / scale) + '" fill="none" stroke-linecap="round"/>' +
-      '<ellipse cx="60" cy="20" rx="45" ry="7" stroke="#B8924A" stroke-width="' + (2 / scale) + '" fill="none"/>' +
-    '</g>'
-  );
-}
-
-const TEA_CHEERS_SVG =
-  '<svg class="done-mark" viewBox="0 0 215 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<defs><linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#E8A15C"/><stop offset="1" stop-color="#C1652B"/>' +
-    '</linearGradient></defs>' +
-    armuduGroup('translate(2, 26) scale(0.74)', 0.74, 'clipA') +
-    armuduGroup('translate(96, 8) scale(0.86)', 0.86, 'clipB') +
-  '</svg>';
 
 async function init() {
   if (!code) {
@@ -155,7 +125,6 @@ async function init() {
     }
 
     app.innerHTML =
-      TEA_CHEERS_SVG +
       '<p class="msg">Готово, ' + escapeHtml(name) + '</p>' +
       '<p class="sub">Ты в списке «' + escapeHtml(company.name) + '». Можешь убрать телефон.</p>';
   };
