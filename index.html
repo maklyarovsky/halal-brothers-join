@@ -117,11 +117,9 @@ async function init() {
     app.innerHTML = '<h1>Код не найден</h1><p class="sub">Отсканируй QR ещё раз</p>';
     return;
   }
-  const { data: company, error } = await supabase
-    .from('companies')
-    .select('id, name')
-    .eq('invite_code', code)
-    .maybeSingle();
+  const { data: company, error } = await supabase.rpc('get_company_by_invite_code', {
+    p_invite_code: code,
+  });
 
   if (error || !company) {
     app.innerHTML = '<h1>Компания не найдена</h1><p class="sub">Проверь код или попроси хозяина встречи показать QR ещё раз</p>';
